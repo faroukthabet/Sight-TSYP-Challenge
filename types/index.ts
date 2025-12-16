@@ -58,6 +58,7 @@ export interface UserSettings {
 }
 
 export interface PredictionData {
+  [x: string]: any;
   nextCo2Peak: {
     value: number;
     timestamp: Date;

@@ -1,11 +1,12 @@
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import React, { useEffect } from 'react';
 import { AlertCircle, AlertTriangle, Bell } from 'lucide-react-native';
 import Colors from '@/constants/colors';
 import { useDevices } from '@/contexts/DeviceContext';
 
 export default function AlertsScreen() {
   const { devices, sensorReadings } = useDevices();
-  
+
   // Generate alerts from device data since there's no alerts property
   const generateAlerts = () => {
     const generatedAlerts: any[] = [];
@@ -20,7 +21,7 @@ export default function AlertsScreen() {
       
       // Check for CO2 alerts (threshold: 150,000 ppm)
       if (latestReading.co2 >= 150000) {
-        generatedAlerts.push({
+        const alert = {
           id: `${device.id}-co2-${Date.now()}`,
           type: 'CO2_CRITICAL',
           severity: 'high',
@@ -30,9 +31,10 @@ export default function AlertsScreen() {
           timestamp: new Date().toISOString(),
           read: false,
           deviceId: device.id,
-        });
+        };
+        generatedAlerts.push(alert);
       } else if (latestReading.co2 >= 100000) {
-        generatedAlerts.push({
+        const alert = {
           id: `${device.id}-co2-${Date.now()}`,
           type: 'CO2_WARNING',
           severity: 'medium',
@@ -42,12 +44,13 @@ export default function AlertsScreen() {
           timestamp: new Date().toISOString(),
           read: false,
           deviceId: device.id,
-        });
+        };
+        generatedAlerts.push(alert);
       }
       
       // Check for SO2 alerts (threshold: 2,000 mg/Nm³)
       if (latestReading.so2 >= 2000) {
-        generatedAlerts.push({
+        const alert = {
           id: `${device.id}-so2-${Date.now()}`,
           type: 'SO2_CRITICAL',
           severity: 'high',
@@ -57,9 +60,10 @@ export default function AlertsScreen() {
           timestamp: new Date().toISOString(),
           read: false,
           deviceId: device.id,
-        });
+        };
+        generatedAlerts.push(alert);
       } else if (latestReading.so2 >= 1000) {
-        generatedAlerts.push({
+        const alert = {
           id: `${device.id}-so2-${Date.now()}`,
           type: 'SO2_WARNING',
           severity: 'medium',
@@ -69,12 +73,13 @@ export default function AlertsScreen() {
           timestamp: new Date().toISOString(),
           read: false,
           deviceId: device.id,
-        });
+        };
+        generatedAlerts.push(alert);
       }
       
       // Check for filter alerts
       if (latestReading.filterStatus < 30) {
-        generatedAlerts.push({
+        const alert = {
           id: `${device.id}-filter-${Date.now()}`,
           type: 'FILTER_WARNING',
           severity: 'low',
@@ -84,7 +89,8 @@ export default function AlertsScreen() {
           timestamp: new Date().toISOString(),
           read: false,
           deviceId: device.id,
-        });
+        };
+        generatedAlerts.push(alert);
       }
     });
     
@@ -129,6 +135,7 @@ export default function AlertsScreen() {
   if (alerts.length === 0) {
     return (
       <View style={styles.emptyContainer}>
+        <View style={styles.welcomeHeader}><Text style={styles.emptyWelcome}>Aletrs </Text></View>
         <Bell size={80} color={Colors.gray} strokeWidth={1.5} />
         <Text style={styles.emptyTitle}>No Alerts For The Moment</Text>
         <Text style={styles.emptySubtitle}>You will be notified when there are any issues</Text>
@@ -208,14 +215,13 @@ export default function AlertsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.light.background,
+    backgroundColor:Colors.light.background,
   },
   header: {
     paddingTop: 40, // Increased from implicit/default
     paddingBottom: 20, // Added for more bottom spacing
-    backgroundColor: Colors.white,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.light.inputBorder,
+    backgroundColor: Colors.light.background,
+    
   },
   headerContent: {
     flexDirection: 'row',
@@ -225,14 +231,14 @@ const styles = StyleSheet.create({
     paddingTop: 8, // Added extra padding on top of content
   },
   headerTitle: {
-    fontSize: 18,
+    fontSize: 22,
     fontFamily: 'Poppins-SemiBold',
     color: Colors.blue,
     marginTop: 8, // Added margin to push text down
   },
   clearButton: {
     color: Colors.red,
-    fontSize: 14,
+    fontSize: 20,
     fontFamily: 'Poppins-SemiBold',
     marginTop: 8, // Added margin to align with headerTitle
   },
@@ -246,7 +252,7 @@ const styles = StyleSheet.create({
   },
   emptyContainer: {
     flex: 1,
-    backgroundColor: Colors.light.background,
+    backgroundColor: '#F7E4AA',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 40,
@@ -343,4 +349,16 @@ const styles = StyleSheet.create({
     fontFamily: 'Poppins-SemiBold',
     color: Colors.blue,
   },
+  welcomeHeader: {
+      position: 'absolute',
+      top: 60,
+      left: 24,
+      zIndex: 10,
+    },
+    emptyWelcome: {
+        fontSize: 28,
+        color: Colors.blue,
+        fontFamily: 'Poppins-ExtraBold',
+        textAlign: 'left',
+      },
 });

@@ -2,8 +2,6 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { ReactNode } from 'react';
 import type { Device, SensorReading, Alert, UserSettings, PredictionData } from '@/types';
-import { sendLocalNotification, registerForPushNotificationsAsync } from '@/utils/notifications';
-
 import type { ThresholdSettings } from '@/types';
 
 export interface DeviceSettings {
@@ -110,17 +108,10 @@ export function DeviceProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<UserSettings>(DEFAULT_SETTINGS);
   const [predictions, setPredictions] = useState<Record<string, PredictionData>>({});
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [notificationsEnabled, setNotificationsEnabled] = useState<boolean>(false);
 
   useEffect(() => {
     loadData();
-    setupNotifications();
   }, []);
-
-  const setupNotifications = async () => {
-    const granted = await registerForPushNotificationsAsync();
-    setNotificationsEnabled(granted || false);
-  };
 
   const checkThresholds = useCallback((reading: SensorReading) => {
     const newAlerts: Alert[] = [];
@@ -139,15 +130,6 @@ export function DeviceProvider({ children }: { children: ReactNode }) {
         read: false,
       };
       newAlerts.push(alert);
-
-      // Send push notification for critical CO2
-      if (notificationsEnabled && settings.notificationsEnabled) {
-        sendLocalNotification(
-          '🚨 Critical CO₂ Alert',
-          `CO₂ level at ${reading.co2.toFixed(0)} ppm exceeds limit!`,
-          { alertId: alert.id, type: 'co2_critical' }
-        );
-      }
     } else if (reading.co2 >= settings.thresholds.co2Warning) {
       const alert: Alert = {
         id: `alert-${Date.now()}-co2-warning`,
@@ -161,15 +143,6 @@ export function DeviceProvider({ children }: { children: ReactNode }) {
         read: false,
       };
       newAlerts.push(alert);
-
-      // Send push notification for warning CO2
-      if (notificationsEnabled && settings.notificationsEnabled) {
-        sendLocalNotification(
-          '⚠️ CO₂ Warning',
-          `CO₂ level at ${reading.co2.toFixed(0)} ppm approaching limit`,
-          { alertId: alert.id, type: 'co2_warning' }
-        );
-      }
     }
 
     // Check SO2 thresholds (now using 2,000 mg/Nm³ as critical)
@@ -186,15 +159,6 @@ export function DeviceProvider({ children }: { children: ReactNode }) {
         read: false,
       };
       newAlerts.push(alert);
-
-      // Send push notification for critical SO2
-      if (notificationsEnabled && settings.notificationsEnabled) {
-        sendLocalNotification(
-          '🚨 Critical SO₂ Alert',
-          `SO₂ level at ${reading.so2.toFixed(0)} mg/Nm³ exceeds limit!`,
-          { alertId: alert.id, type: 'so2_critical' }
-        );
-      }
     } else if (reading.so2 >= settings.thresholds.so2Warning) {
       const alert: Alert = {
         id: `alert-${Date.now()}-so2-warning`,
@@ -208,15 +172,6 @@ export function DeviceProvider({ children }: { children: ReactNode }) {
         read: false,
       };
       newAlerts.push(alert);
-
-      // Send push notification for warning SO2
-      if (notificationsEnabled && settings.notificationsEnabled) {
-        sendLocalNotification(
-          '⚠️ SO₂ Warning',
-          `SO₂ level at ${reading.so2.toFixed(0)} mg/Nm³ approaching limit`,
-          { alertId: alert.id, type: 'so2_warning' }
-        );
-      }
     }
 
     if (newAlerts.length > 0) {
@@ -226,7 +181,7 @@ export function DeviceProvider({ children }: { children: ReactNode }) {
         return updated;
       });
     }
-  }, [settings, notificationsEnabled]);
+  }, [settings]);
 
   const simulateRealtimeData = useCallback((deviceId: string) => {
     setSensorReadings((prev: Record<string, SensorReading[]>) => {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, Switch, TouchableOpacity } from 'react-native';
-import { Bell, User, Shield, Moon, Globe, LogOut } from 'lucide-react-native';
+import { Bell, User, Shield, Moon, Globe, LogOut, Edit } from 'lucide-react-native';
 import Colors from '@/constants/colors';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'expo-router';
@@ -29,6 +29,24 @@ export default function SettingsScreen() {
     }
   };
 
+  const handleEditProfile = () => {
+    // Navigate to edit profile screen
+    console.log('Edit profile clicked');
+    // router.push('/edit-profile'); // Uncomment when you create the edit profile screen
+  };
+
+  const handleLanguageChange = () => {
+    // Toggle between English and Arabic (not functional yet)
+    setSettings(prev => ({ 
+      ...prev, 
+      language: prev.language === 'en' ? 'ar' : 'en' 
+    }));
+  };
+
+  const getLanguageText = () => {
+    return settings.language === 'en' ? 'English' : 'العربية';
+  };
+
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
       {/* Profile Section */}
@@ -40,6 +58,9 @@ export default function SettingsScreen() {
           <Text style={styles.profileName}>{user?.email || 'User'}</Text>
           <Text style={styles.profileEmail}>{user?.email || 'user@example.com'}</Text>
         </View>
+        <TouchableOpacity style={styles.editButton} onPress={handleEditProfile}>
+          <Edit size={20} color={Colors.blue} />
+        </TouchableOpacity>
       </View>
 
       {/* Settings Sections */}
@@ -62,19 +83,6 @@ export default function SettingsScreen() {
         <View style={styles.settingItem}>
           <View style={styles.settingLeft}>
             <Bell size={20} color={Colors.blue} />
-            <Text style={styles.settingLabel}>Email Alerts</Text>
-          </View>
-          <Switch
-            value={settings.emailAlerts}
-            onValueChange={() => handleToggle('emailAlerts')}
-            trackColor={{ false: Colors.lightGray, true: Colors.blue }}
-            thumbColor={Colors.white}
-          />
-        </View>
-
-        <View style={styles.settingItem}>
-          <View style={styles.settingLeft}>
-            <Bell size={20} color={Colors.blue} />
             <Text style={styles.settingLabel}>Push Notifications</Text>
           </View>
           <Switch
@@ -85,51 +93,16 @@ export default function SettingsScreen() {
           />
         </View>
       </View>
-
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Appearance</Text>
-        
-        <View style={styles.settingItem}>
-          <View style={styles.settingLeft}>
-            <Moon size={20} color={Colors.blue} />
-            <Text style={styles.settingLabel}>Dark Mode</Text>
-          </View>
-          <Switch
-            value={settings.darkMode}
-            onValueChange={() => handleToggle('darkMode')}
-            trackColor={{ false: Colors.lightGray, true: Colors.blue }}
-            thumbColor={Colors.white}
-          />
-        </View>
-      </View>
-
+    
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Language</Text>
         
-        <View style={styles.settingItem}>
+        <TouchableOpacity style={styles.settingItem} onPress={handleLanguageChange}>
           <View style={styles.settingLeft}>
             <Globe size={20} color={Colors.blue} />
             <Text style={styles.settingLabel}>Language</Text>
           </View>
-          <Text style={styles.settingValue}>English</Text>
-        </View>
-      </View>
-
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Privacy & Security</Text>
-        
-        <TouchableOpacity style={styles.settingItem}>
-          <View style={styles.settingLeft}>
-            <Shield size={20} color={Colors.blue} />
-            <Text style={styles.settingLabel}>Privacy Policy</Text>
-          </View>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.settingItem}>
-          <View style={styles.settingLeft}>
-            <Shield size={20} color={Colors.blue} />
-            <Text style={styles.settingLabel}>Terms of Service</Text>
-          </View>
+          <Text style={styles.settingValue}>{getLanguageText()}</Text>
         </TouchableOpacity>
       </View>
 
@@ -189,6 +162,14 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: Colors.gray,
     fontFamily: 'Poppins-Regular',
+  },
+  editButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: Colors.light.background,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   section: {
     backgroundColor: Colors.white,
