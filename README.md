@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/images/1.png" alt="ECOGUARD Logo" width="300" />
+</p>
+
 # ECOGUARD 
 
 ##  About ECOGUARD
